@@ -1,0 +1,17 @@
+**/.DS_Store
+*.out
+*.test
+
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# IDEs directories
+.idea
+.vscode
+
+*.pdf
+*.mp4
