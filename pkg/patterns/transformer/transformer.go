@@ -22,7 +22,7 @@ func main() {
 	go func() {
 		defer close(channel)
 
-		for i := 0; i < 5; i++ {
+		for i := range 5 {
 			channel <- i
 		}
 	}()

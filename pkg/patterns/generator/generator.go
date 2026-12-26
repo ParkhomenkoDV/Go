@@ -1,4 +1,4 @@
-package main
+package generator
 
 import "fmt"
 
@@ -29,7 +29,7 @@ func Range2(start int) Generator {
 
 func main() {
 	g := Range2(10)
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		fmt.Println(g())
 	}
 

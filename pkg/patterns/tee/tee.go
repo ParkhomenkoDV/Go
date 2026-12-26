@@ -1,4 +1,4 @@
-package main
+package tee
 
 import (
 	"fmt"
@@ -7,7 +7,7 @@ import (
 
 func Tee[T any](in <-chan T, splits int) []<-chan T {
 	outs := make([]chan T, splits)
-	for i := 0; i < splits; i++ {
+	for i := range splits {
 		outs[i] = make(chan T)
 	}
 
@@ -28,7 +28,7 @@ func Tee[T any](in <-chan T, splits int) []<-chan T {
 
 	// can not cast []chan T to []<-chan T
 	results := make([]<-chan T, splits)
-	for i := 0; i < splits; i++ {
+	for i := range splits {
 		results[i] = outs[i]
 	}
 
@@ -41,7 +41,7 @@ func main() {
 	go func() {
 		defer close(channel)
 
-		for i := 0; i < 5; i++ {
+		for i := range 5 {
 			channel <- i
 		}
 	}()

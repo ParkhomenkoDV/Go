@@ -1,13 +1,8 @@
-package main
+package fan
 
-import (
-	"fmt"
-	"sync"
-)
-
-func FanOut[T any](in <-chan T, splits int) []<-chan T {
+func Out[T any](in <-chan T, splits int) []<-chan T {
 	outs := make([]chan T, splits)
-	for i := 0; i < splits; i++ {
+	for i := range splits {
 		outs[i] = make(chan T)
 	}
 
@@ -29,27 +24,28 @@ func FanOut[T any](in <-chan T, splits int) []<-chan T {
 
 	// can not cast []chan T to []<-chan T
 	results := make([]<-chan T, splits)
-	for i := 0; i < splits; i++ {
+	for i := range splits {
 		results[i] = outs[i]
 	}
 
 	return results
 }
 
+/*
 func main() {
 	channel := make(chan int)
 
 	go func() {
 		defer close(channel)
 
-		for i := 0; i < 10; i++ {
+		for i := range 10 {
 			channel <- i
 		}
 	}()
 
 	splits := 2
 
-	channels := FanOut(channel, splits)
+	channels := Out(channel, splits)
 
 	var wg sync.WaitGroup
 	wg.Add(splits)
@@ -72,3 +68,4 @@ func main() {
 
 	wg.Wait()
 }
+*/

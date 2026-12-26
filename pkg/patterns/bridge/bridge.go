@@ -1,4 +1,4 @@
-package main
+package bridge
 
 import "fmt"
 
@@ -23,13 +23,13 @@ func main() {
 
 	go func() {
 		channel1 := make(chan string, 3)
-		for i := 0; i < 3; i++ {
+		for range 3 {
 			channel1 <- "1"
 		}
 		close(channel1)
 
 		channel2 := make(chan string, 3)
-		for i := 0; i < 3; i++ {
+		for range 3 {
 			channel2 <- "2"
 		}
 		close(channel2)

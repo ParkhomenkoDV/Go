@@ -1,4 +1,4 @@
-package main
+package pipeline
 
 import (
 	"fmt"
@@ -24,7 +24,7 @@ func send(in <-chan string, workers int) <-chan string {
 
 	out := make(chan string)
 
-	for i := 0; i < workers; i++ {
+	for range workers {
 		go func() {
 			defer wg.Done()
 
@@ -48,7 +48,7 @@ func main() {
 	go func() {
 		defer close(channel)
 
-		for i := 0; i < 5; i++ {
+		for range 5 {
 			channel <- "value"
 		}
 	}()

@@ -1,21 +1,16 @@
-package main
+package future
 
-import (
-	"fmt"
-	"time"
-)
-
-type Future[T any] struct {
+type FutureWithPromise[T any] struct {
 	result <-chan T
 }
 
-func NewFuture[T any](result <-chan T) Future[T] {
-	return Future[T]{
+func NewFutureWithPromise[T any](result <-chan T) FutureWithPromise[T] {
+	return FutureWithPromise[T]{
 		result: result,
 	}
 }
 
-func (f *Future[T]) Get() T {
+func (f *FutureWithPromise[T]) Get() T {
 	return <-f.result
 }
 
@@ -34,10 +29,11 @@ func (p *Promise[T]) Set(value T) {
 	close(p.result)
 }
 
-func (p *Promise[T]) GetFuture() Future[T] {
-	return NewFuture(p.result)
+func (p *Promise[T]) GetFuture() FutureWithPromise[T] {
+	return NewFutureWithPromise(p.result)
 }
 
+/*
 func main() {
 	promise := NewPromise[string]()
 
@@ -50,3 +46,4 @@ func main() {
 	value := future.Get()
 	fmt.Println(value)
 }
+*/

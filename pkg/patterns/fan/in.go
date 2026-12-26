@@ -1,11 +1,10 @@
-package main
+package fan
 
 import (
-	"fmt"
 	"sync"
 )
 
-func FanIn[T any](channels ...<-chan T) <-chan T {
+func In[T any](channels ...<-chan T) <-chan T {
 	var wg sync.WaitGroup // ждун
 	wg.Add(len(channels))
 
@@ -28,6 +27,7 @@ func FanIn[T any](channels ...<-chan T) <-chan T {
 	return result
 }
 
+/*
 func main() {
 	channel1 := make(chan int)
 	channel2 := make(chan int)
@@ -47,7 +47,8 @@ func main() {
 		}
 	}()
 
-	for value := range FanIn(channel1, channel2, channel3) {
+	for value := range In(channel1, channel2, channel3) {
 		fmt.Println(value)
 	}
 }
+*/

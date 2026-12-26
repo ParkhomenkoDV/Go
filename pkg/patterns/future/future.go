@@ -1,9 +1,4 @@
-package main
-
-import (
-	"fmt"
-	"time"
-)
+package future
 
 type Future[T any] struct {
 	result chan T
@@ -26,6 +21,7 @@ func (f *Future[T]) Get() T {
 	return <-f.result
 }
 
+/*
 func main() {
 	job := func() any {
 		time.Sleep(3 * time.Second)
@@ -36,3 +32,4 @@ func main() {
 	result := future.Get()
 	fmt.Println(result)
 }
+*/

@@ -1,4 +1,4 @@
-package main
+package errorgroup
 
 import (
 	"errors"
@@ -23,10 +23,7 @@ func NewErrorGroup() (*ErrorGroup, chan struct{}) {
 }
 
 func (eg *ErrorGroup) Go(task func() error) {
-	eg.wg.Add(1)
-	go func() {
-		defer eg.wg.Done()
-
+	eg.wg.Go(func() {
 		select {
 		case <-eg.done:
 			return
@@ -38,7 +35,7 @@ func (eg *ErrorGroup) Go(task func() error) {
 				})
 			}
 		}
-	}()
+	})
 }
 
 func (eg *ErrorGroup) Wait() error {
@@ -48,7 +45,7 @@ func (eg *ErrorGroup) Wait() error {
 
 func main() {
 	group, groupDone := NewErrorGroup()
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		group.Go(func() error {
 			timeout := time.Second * time.Duration(rand.Intn(10))
 			timer := time.NewTimer(timeout)
