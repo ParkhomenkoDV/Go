@@ -37,7 +37,7 @@ type Lister[T types.Hashable] interface {
 	// Insert — вставляет значение по индексу, сдвигая последующие элементы вправо.
 	Insert(int, T)
 	// Extend — добавляет все элементы values в конец списка в их исходном порядке.
-	Extend([]T)
+	Extend(Lister[T])
 
 	// Remove — удаляет первое вхождение значения; ValueNotFound, если значения в списке нет.
 	Remove(T) error
@@ -130,8 +130,8 @@ func (l *list[T]) Insert(index int, value T) {
 }
 
 // Extend — дописывает в конец списка все элементы values в их исходном порядке.
-func (l *list[T]) Extend(values []T) {
-	l.l = append(l.l, values...)
+func (l *list[T]) Extend(values Lister[T]) {
+	l.l = append(l.l, values.List()...)
 }
 
 // Remove — удаляет первое вхождение value, возвращая ValueNotFound если значения в списке нет.

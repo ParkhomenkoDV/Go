@@ -50,7 +50,7 @@ func TestListExtend(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			l := New(slices.Clone(test.items), 0)
 
-			l.Extend(test.values)
+			l.Extend(New(test.values, 0))
 
 			assert.Equal(t, test.want, l.List())
 		})
