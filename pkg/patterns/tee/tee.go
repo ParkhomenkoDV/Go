@@ -13,7 +13,7 @@ func Tee[T any](in <-chan T, splits int) []<-chan T {
 
 	go func() {
 		for value := range in {
-			for i := 0; i < splits; i++ {
+			for i := range splits {
 				select {
 				case outs[i] <- value:
 				default:

@@ -1,13 +1,13 @@
 package fan
 
-func Out[T any](in <-chan T, splits int) []<-chan T {
+func Out[T any](in <-chan T, splits uint) []<-chan T {
 	outs := make([]chan T, splits)
 	for i := range splits {
 		outs[i] = make(chan T)
 	}
 
 	go func() {
-		idx := 0
+		idx := uint(0)
 		for value := range in {
 			select {
 			case outs[idx] <- value:

@@ -10,7 +10,7 @@ type Semaphore struct {
 	tickets chan struct{}
 }
 
-func NewSemaphore(nTickets uint) Semaphore {
+func New(nTickets uint) Semaphore {
 	return Semaphore{
 		tickets: make(chan struct{}, nTickets),
 	}
@@ -28,8 +28,8 @@ func main() {
 	wg := sync.WaitGroup{}
 	wg.Add(6)
 
-	semaphore := NewSemaphore(5)
-	for i := 0; i < 6; i++ {
+	semaphore := New(5)
+	for range 6 {
 		semaphore.Acquare()
 
 		go func() {

@@ -4,7 +4,7 @@ type Future[T any] struct {
 	result chan T
 }
 
-func NewFuture[T any](action func() T) Future[T] {
+func New[T any](action func() T) Future[T] {
 	future := Future[T]{
 		result: make(chan T),
 	}

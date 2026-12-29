@@ -14,7 +14,7 @@ type Promise[T any] struct {
 	result chan result[T]
 }
 
-func NewPromise[T any](fn func() (T, error)) Promise[T] {
+func New[T any](fn func() (T, error)) Promise[T] {
 	promise := Promise[T]{
 		result: make(chan result[T]),
 	}
@@ -46,7 +46,7 @@ func main() {
 		return "ok", nil
 	}
 
-	promise := NewPromise(job)
+	promise := New(job)
 	promise.Then(
 		func(value string) {
 			fmt.Println("success", value)

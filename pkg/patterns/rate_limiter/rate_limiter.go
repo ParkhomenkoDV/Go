@@ -9,7 +9,7 @@ type RateLimiter struct {
 	closeDoneChan chan struct{}
 }
 
-func NewLeakyBucketLimiter(limit uint, period time.Duration) RateLimiter {
+func New(limit uint, period time.Duration) RateLimiter {
 	limiter := RateLimiter{
 		leakyBucket:   make(chan struct{}, limit),
 		closeChan:     make(chan struct{}),

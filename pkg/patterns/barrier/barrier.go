@@ -13,7 +13,7 @@ type Barrier struct {
 	mutex  sync.Mutex
 }
 
-func NewBarrier(size uint) *Barrier {
+func New(size uint) *Barrier {
 	return &Barrier{
 		size:   size,
 		before: make(chan struct{}, size),
@@ -62,7 +62,7 @@ func main() {
 	}
 
 	var count uint = 3
-	barrier := NewBarrier(count)
+	barrier := New(count)
 	for i := 0; i < int(count); i++ {
 		go func() {
 			defer wg.Done()
