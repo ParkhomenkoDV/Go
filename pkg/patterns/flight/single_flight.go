@@ -1,4 +1,4 @@
-package singleflight
+package flight
 
 import (
 	"fmt"
@@ -13,46 +13,46 @@ type call struct {
 	done chan struct{}
 }
 
-type SingleFlight struct {
+type Single struct {
 	calls map[string]*call
 	mu    sync.Mutex
 }
 
-func New() *SingleFlight {
-	return &SingleFlight{
+func New() *Single {
+	return &Single{
 		calls: make(map[string]*call),
 	}
 }
 
-func (sf *SingleFlight) Do(key string, action func() (any, error)) (any, error) {
-	sf.mu.Lock()
-	if call, found := sf.calls[key]; found {
-		sf.mu.Unlock()
-		return sf.wait(call)
+func (s *Single) Do(key string, action func() (any, error)) (any, error) {
+	s.mu.Lock()
+	if call, found := s.calls[key]; found {
+		s.mu.Unlock()
+		return s.wait(call)
 	}
 
 	call := &call{
 		done: make(chan struct{}),
 	}
 
-	sf.calls[key] = call
-	sf.mu.Unlock()
+	s.calls[key] = call
+	s.mu.Unlock()
 
 	go func() {
 		defer func() {
-			sf.mu.Lock()
+			s.mu.Lock()
 			close(call.done)
-			delete(sf.calls, key)
-			sf.mu.Unlock()
+			delete(s.calls, key)
+			s.mu.Unlock()
 		}()
 
 		call.val, call.err = action()
 	}()
 
-	return sf.wait(call)
+	return s.wait(call)
 }
 
-func (sf *SingleFlight) wait(call *call) (any, error) {
+func (s *Single) wait(call *call) (any, error) {
 	<-call.done
 	return call.val, call.err
 }
