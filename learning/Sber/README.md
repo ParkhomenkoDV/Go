@@ -1,6 +1,6 @@
 # Туториал по языку программирования Go
 
-![Гофер](/assets/images/Golang_LOGO.png)
+![Гофер](./assets/images/Golang_LOGO.png)
 
 # Инициализация проекта
 
@@ -55,7 +55,7 @@ go build -o compiled main.go
 
 # Базовые типы данных
 
-![](/assets/images/base_types.png)
+![](./assets/images/base_types.png)
 
 Комментарии в Go:
 - Однострочные: `// oneline comment`
@@ -157,11 +157,11 @@ func main() {
 
 # Область видимости
 
-![](/assets/images/view.png)
+![](./assets/images/view.png)
 
 # Сигнатура
 
-![](/assets/images/func.png)
+![](./assets/images/func.png)
 
 # Функции
 
@@ -904,7 +904,7 @@ func main() {
 
 # Указатели
 
-![](/assets/images/ptr1.png)
+![](./assets/images/ptr1.png)
 
 
 - foo - переменная
@@ -2944,7 +2944,7 @@ func JSONParse() {
 
 ## Спецификаторы форматирования
 
-![](./assets/images/specificators.png)
+![](../assets/images/specificators.png)
 
 ```go
 package main
@@ -3812,7 +3812,7 @@ func main() {
 
 # Время
 
-![](./assets/images/timeMem.jpg)
+![](../assets/images/timeMem.jpg)
 
 ## Создание даты
 ```go
@@ -4183,7 +4183,7 @@ GOPRIVATE=stash.delta.sbrf.ru go get stash.delta.sbrf.ru/sf/toolkit-go
 
 Помимо самой библиотеки в `go.mod` записываются зависимости, которые использует эта библиотека.
 
-![](./assets/images/gomod.png)
+![](../assets/images/gomod.png)
 
 Запуск `go get` без параметров установит все зависимости проекта (`pip install -r requirements.txt`) на основании анализа импортов всех файлов проекта.
 
@@ -4483,7 +4483,7 @@ go test ./... -coverprofile cover.out && go tool cover -func cover.out
 go test ./... -coverprofile cover.out && go tool cover -html cover.out 
 ```
 
-![](./assets/images/cov.png)
+![](../assets/images/cov.png)
 
 ## Тест 1
 Файл `main.go`
@@ -4949,15 +4949,15 @@ go tool pprof -http :9000 mem.out
 
 Для просмотра разбвки на что потратилась память, нажмите `VIEW` -> `TOP`
 
-![](./assets/images/pprof_old.png)
+![](../assets/images/pprof_old.png)
 
 Страница с разбивкой по потребляемым пямять операциям по убыванию.
 
-![](./assets/images/pprof_old1.png)
+![](../assets/images/pprof_old1.png)
 
 Для просмотра операции выделите ее и  нажмите `VIEW` -> `SOURCE`
 
-![](./assets/images/pprof_old2.png)
+![](../assets/images/pprof_old2.png)
 
 В отчете выделена строчка, на которую была потачена память.
 
@@ -4979,9 +4979,9 @@ BenchmarkNew-16            34717             35017 ns/op          262144 B/op   
 - ~ в 5 раз больше вызовов функции
 - ~ в 5 раз быстрее отрабатывает функция 
 
-![](./assets/images/result_old1.png)
+![](../assets/images/result_old1.png)
 
-![](./assets/images/result_new1.png)
+![](../assets/images/result_new1.png)
 
 2. Просмотр отчета CPU.
 
@@ -4991,7 +4991,7 @@ BenchmarkNew-16            34717             35017 ns/op          262144 B/op   
 go tool pprof -http :8090 cpu.out
 ```
 
-![](./assets/images/cpu.png)
+![](../assets/images/cpu.png)
 
 ## Стек, куча и выравнивание
 
@@ -5752,7 +5752,7 @@ func main() {
 
 - `P` (processor)— представляет логический процессор. Это ресурс, необходимый для выполнения кода. Количество `P`, используемых программой, настраивается с помощью переменной `GOMAXPROC` (можно указывать в переменной окружения или вызовом `runtime.GOMAXPROC(n)`. По умолчанию равно единице, часто указывают количество, равное количеству логических процессоров на машине).
 
-![](./assets/images/gmp.png)
+![](../assets/images/gmp.png)
 
 Также, в планировщике Go есть две разные очереди выполнения:
 - Глобальная очередь выполнения (`Global Run Queue` или `GRQ`),
