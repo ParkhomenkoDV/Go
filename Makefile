@@ -9,14 +9,15 @@ help:
 	@echo "Available commands:"
 	@echo "  make vendor         - Make vendor"
 	@echo "  make install        - Install dependences"
-	@echo "  make format         - Format code (black, isort)"
-	@echo "  make lint           - Run linters (flake8, pylint)"
+	@echo "  make format         - Format code"
+	@echo "  make lint           - Run linters"
 	@echo "  make test           - Run tests"
 	@echo "  make cover          - Run coverage"
 	@echo "  make bench          - Run benchmarks"
 	@echo "  make prof           - Run profiling"
+	@echo "  make race           - Check data racing"
 	@echo "  make doc            - Add documentation"
-	@echo "  make clean          - Clean project"
+	@echo "  make clear          - Clean project"
 
 vendor:
 	go mod tidy
@@ -65,6 +66,7 @@ trace: pprof
 	go tool trace -http=:8083 progress.go trace.out
 
 race:
+	@echo "$(BLUE)Checking data racing...$(RESET)"
 	go test -race
 
 doc:
