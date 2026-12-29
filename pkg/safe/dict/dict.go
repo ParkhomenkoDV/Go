@@ -18,11 +18,13 @@ type Dicter[T types.Hashable] interface {
 	// Len — количество пар в словаре.
 	Len() int
 
-	// Get — значение по ключу; если ключа в словаре нет, возвращаются nil и false. Динамический
-	// тип значения проверяет вызывающий код.
+	// Get — значение по ключу; если ключа в словаре нет, возвращаются nil и false.
 	Get(T) (any, bool)
 
+	// Set - установка значения по ключу.
 	Set(T, any)
+	// Update - расширение пар из переданных словарей.
+	Update(...Dicter[T])
 
 	// Intersect — пересечение словаря со всеми maps по ключам.
 	Intersect(...Dicter[T]) Dicter[T]
@@ -81,6 +83,12 @@ func (d *dict[T]) Set(key T, value any) {
 	d.d[key] = value
 }
 
+func (d *dict[T]) Update(ds ...Dicter[T]) {
+	for _, another := range ds {
+		maps.Copy(d.d, another.Map())
+	}
+}
+
 // Intersect — пересечение словаря со всеми maps по ключам: в результат попадают пары d, ключи
 // которых встречаются в каждом из maps, со значениями словаря-получателя.
 //
@@ -88,11 +96,11 @@ func (d *dict[T]) Set(key T, value any) {
 // функцию), а сравнение такого по == паникует. Возвращается новая карта, исходные не
 // изменяются; без аргументов возвращается копия d. Сложность — O(Len() * len(maps)), каждое
 // maps используется как готовое множество ключей.
-func (d *dict[T]) Intersect(maps ...Dicter[T]) Dicter[T] {
+func (d *dict[T]) Intersect(ds ...Dicter[T]) Dicter[T] {
 	result := make(map[T]any, len(d.d))
 	for key, value := range d.d {
 		inAll := true
-		for _, another := range maps {
+		for _, another := range ds {
 			if _, ok := another.Get(key); !ok {
 				inAll = false
 				break
