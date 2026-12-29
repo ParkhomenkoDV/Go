@@ -18,7 +18,7 @@ type SingleFlight struct {
 	mu    sync.Mutex
 }
 
-func NewSingleFlight() *SingleFlight {
+func New() *SingleFlight {
 	return &SingleFlight{
 		calls: make(map[string]*call),
 	}
@@ -62,10 +62,10 @@ func main() {
 	var wg sync.WaitGroup
 	wg.Add(inFlight)
 
-	singleFlight := NewSingleFlight()
+	singleFlight := New()
 
 	const key = "popular"
-	for i := 0; i < inFlight; i++ {
+	for i := range inFlight {
 		go func() {
 			defer wg.Done()
 
