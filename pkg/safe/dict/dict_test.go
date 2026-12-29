@@ -65,8 +65,8 @@ func TestDictValues(t *testing.T) {
 
 func TestDictLen(t *testing.T) {
 	tests := []struct {
-		name  string
 		items map[int]any
+		name  string
 		want  int
 	}{
 		{name: "TestDictLen_severalPairs", items: map[int]any{1: "a", 2: "b"}, want: 2},
@@ -82,10 +82,10 @@ func TestDictLen(t *testing.T) {
 
 func TestGet(t *testing.T) {
 	tests := []struct {
-		name      string
-		items     map[int]any
-		key       int
 		wantValue any
+		items     map[int]any
+		name      string
+		key       int
 		wantOK    bool
 	}{
 		{name: "TestDictGet_existingKey", items: map[int]any{1: "a", 2: 3}, key: 2, wantValue: 3, wantOK: true},
@@ -133,10 +133,10 @@ func TestSet(t *testing.T) {
 
 func TestDictIntersect(t *testing.T) {
 	tests := []struct {
-		name   string
 		items  map[int]any
-		others []map[int]any
 		want   map[int]any
+		name   string
+		others []map[int]any
 	}{
 		{
 			name:   "TestDictIntersect_twoMaps",

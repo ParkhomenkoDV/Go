@@ -18,8 +18,8 @@ import (
 
 // captureHandler — slog.Handler, складывающий записи в срез.
 type captureHandler struct {
-	mu      sync.Mutex
 	records []slog.Record
+	mu      sync.Mutex
 }
 
 func (h *captureHandler) Enabled(context.Context, slog.Level) bool { return true }

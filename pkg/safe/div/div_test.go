@@ -8,11 +8,11 @@ import (
 
 func TestDiv(t *testing.T) {
 	tests := []struct {
+		wantErr     error
 		name        string
 		numerator   float64
 		denumerator float64
 		want        float64
-		wantErr     error
 	}{
 		{name: "TestDiv_fraction", numerator: 10, denumerator: 4, want: 2.5, wantErr: nil},
 		{name: "TestDiv_zeroNumerator", numerator: 0, denumerator: 5, want: 0, wantErr: nil},

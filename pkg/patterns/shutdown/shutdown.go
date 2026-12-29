@@ -64,8 +64,8 @@ func Graceful(ctx context.Context, opts ...Option) error {
 // index позволяет сопоставить лог с порядком, в котором
 // хуки были переданы в WithStops.
 type stopResult struct {
-	index int
 	err   error
+	index int
 	dur   time.Duration
 }
 

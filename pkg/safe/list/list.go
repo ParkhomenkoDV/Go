@@ -58,8 +58,8 @@ type Lister[T types.Hashable] interface {
 // list — реализация Lister на обычном срезе: список хранится по ссылке, а не копией,
 // а zero подставляется как значение по умолчанию в Get и Pop.
 type list[T types.Hashable] struct {
-	l    []T // main list
-	zero T   // default value
+	zero T
+	l    []T
 }
 
 var _ Lister[int] = (*list[int])(nil) // compile-time проверка

@@ -11,9 +11,9 @@ func TestListInsert(t *testing.T) {
 	tests := []struct {
 		name  string
 		items []int
+		want  []int
 		index int
 		value int
-		want  []int
 	}{
 		{name: "TestListInsert_middle", items: []int{1, 2, 3}, index: 1, value: 9, want: []int{1, 9, 2, 3}},
 		{name: "TestListInsert_head", items: []int{1, 2, 3}, index: 0, value: 9, want: []int{9, 1, 2, 3}},
@@ -59,11 +59,11 @@ func TestListExtend(t *testing.T) {
 
 func TestListRemove(t *testing.T) {
 	tests := []struct {
+		wantErr error
 		name    string
 		items   []int
-		value   int
 		want    []int
-		wantErr error
+		value   int
 	}{
 		{name: "TestListRemove_middle", items: []int{1, 2, 3}, value: 2, want: []int{1, 3}, wantErr: nil},
 		{name: "TestListRemove_head", items: []int{1, 2, 3}, value: 1, want: []int{2, 3}, wantErr: nil},
