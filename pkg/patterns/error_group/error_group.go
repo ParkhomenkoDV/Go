@@ -15,7 +15,7 @@ type ErrorGroup struct {
 	once sync.Once
 }
 
-func NewErrorGroup() (*ErrorGroup, chan struct{}) {
+func New() (*ErrorGroup, chan struct{}) {
 	done := make(chan struct{})
 	return &ErrorGroup{
 		done: done,
@@ -44,7 +44,7 @@ func (eg *ErrorGroup) Wait() error {
 }
 
 func main() {
-	group, groupDone := NewErrorGroup()
+	group, groupDone := New()
 	for range 5 {
 		group.Go(func() error {
 			timeout := time.Second * time.Duration(rand.Intn(10))
