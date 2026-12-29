@@ -11,10 +11,10 @@ func TestNewDictKeepsMapByReference(t *testing.T) {
 	dic := NewDict(source)
 
 	source[2] = "b"
-	dic.Map()[3] = "c"
+	dic.Map()[3] = "c" // cloning inside
 
-	assert.Equal(t, map[int]any{1: "a", 2: "b", 3: "c"}, source)
-	assert.Equal(t, 3, dic.Len())
+	assert.Equal(t, map[int]any{1: "a", 2: "b"}, source)
+	assert.Equal(t, 2, dic.Len())
 }
 
 func TestDictKeys(t *testing.T) {

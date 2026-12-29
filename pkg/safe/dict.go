@@ -1,5 +1,7 @@
 package safe
 
+import "maps"
+
 // Dicter — словарь сопоставлений значения T с произвольным значением;
 // порядок ключей и значений не определен.
 type Dicter[T hashable] interface {
@@ -32,7 +34,7 @@ var _ Dicter[int] = (*dict[int])(nil) // compile-time проверка
 // NewDict — создает словарь поверх готовой карты d, копируя ее.
 func NewDict[T hashable](d map[T]any) *dict[T] {
 	return &dict[T]{
-		d: d,
+		d: maps.Clone(d),
 	}
 }
 
