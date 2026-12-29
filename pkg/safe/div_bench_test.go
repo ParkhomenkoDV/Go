@@ -2,76 +2,67 @@ package safe
 
 import "testing"
 
+var ()
+
+// Пакетные переменные, чтобы компилятор не выкинул результаты вычислений.
+var (
+	benchDivisor  = 7
+	benchZero     = 0
+	benchDivisors = [8]int{1, 2, 3, 4, 5, 6, 7, 0}
+
+	sinkInt     int
+	sinkInt64   int64
+	sinkFloat64 float64
+	sinkErr     error
+)
+
 // BenchmarkDiv сравнивает нативное деление с безопасным Div.
 func BenchmarkDiv(b *testing.B) {
-	var divisor = 7
-
-	// Делитель не меняется — компилятор может вынести проверку d == 0 за цикл.
 	b.Run("native/int", func(b *testing.B) {
-		b.ReportAllocs()
+		d := benchDivisor
 		for i := 0; i < b.N; i++ {
-			_ = (i + 1) / divisor
+			sinkInt = (i + 1) / d
 		}
 	})
 
 	b.Run("safe/int", func(b *testing.B) {
-		b.ReportAllocs()
+		d := benchDivisor
 		for i := 0; i < b.N; i++ {
-			_, _ = Div(i+1, divisor)
+			sinkInt, sinkErr = Div(i+1, d)
 		}
 	})
 
-	// Ручная проверка без возврата ошибки — показывает «пол» стоимости
-	// только от одной ветки `if`.
-	b.Run("manual-check/int", func(b *testing.B) {
-		b.ReportAllocs()
+	b.Run("safe-with-zero-branch/int", func(b *testing.B) {
 		for i := 0; i < b.N; i++ {
-			if divisor == 0 {
-				_ = 0
-			} else {
-				_ = (i + 1) / divisor
-			}
-		}
-	})
-
-	// Делитель меняется каждую итерацию — проверка на ноль не может
-	// быть вынесена за пределы цикла (честная цена вызова Div).
-	b.Run("safe-var-divisor/int", func(b *testing.B) {
-		b.ReportAllocs()
-		for i := 0; i < b.N; i++ {
-			_, _ = Div(i+1, i%7+1)
+			sinkInt, sinkErr = Div(i+1, benchDivisors[i%len(benchDivisors)])
 		}
 	})
 
 	b.Run("native/int64", func(b *testing.B) {
-		d := int64(divisor)
-		b.ReportAllocs()
+		d := int64(benchDivisor)
 		for i := 0; i < b.N; i++ {
-			_ = int64(i+1) / d
+			sinkInt64 = int64(i+1) / d
 		}
 	})
 
 	b.Run("safe/int64", func(b *testing.B) {
-		d := int64(divisor)
-		b.ReportAllocs()
+		d := int64(benchDivisor)
 		for i := 0; i < b.N; i++ {
-			_, _ = Div(int64(i+1), d)
+			sinkInt64, sinkErr = Div(int64(i+1), d)
 		}
 	})
 
 	b.Run("native/float64", func(b *testing.B) {
-		d := float64(divisor)
-		b.ReportAllocs()
+		d := float64(benchDivisor)
 		for i := 0; i < b.N; i++ {
-			_ = float64(i+1) / d
+			sinkFloat64 = float64(i+1) / d
 		}
 	})
 
 	b.Run("safe/float64", func(b *testing.B) {
-		d := float64(divisor)
-		b.ReportAllocs()
+		d := float64(benchDivisor)
 		for i := 0; i < b.N; i++ {
-			_, _ = Div(float64(i+1), d)
+			sinkFloat64, sinkErr = Div(float64(i+1), d)
 		}
 	})
 }
@@ -79,8 +70,9 @@ func BenchmarkDiv(b *testing.B) {
 // BenchmarkDivZero — стоимость ветки ошибки при нулевом знаменателе.
 // Нативное деление на ноль не бенчмаркится: оно паникует.
 func BenchmarkDivZero(b *testing.B) {
-	b.ReportAllocs()
-	for i := 0; b.Loop(); i++ {
-		_, _ = Div(i+1, 0)
+	i := 0
+	for b.Loop() {
+		i++
+		sinkInt, sinkErr = Div(i, benchZero)
 	}
 }
