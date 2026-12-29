@@ -3,38 +3,9 @@ package pipeline
 import (
 	"fmt"
 	"sync"
+
+	"github.com/ParkhomenkoDV/Go/pkg/patterns/fan"
 )
-
-func FanOut[T any](in <-chan T, splits int) []<-chan T {
-	outs := make([]chan T, splits)
-	for i := range splits {
-		outs[i] = make(chan T)
-	}
-
-	go func() {
-		idx := 0
-		for value := range in {
-			select {
-			case outs[idx] <- value:
-			default:
-			}
-
-			idx = (idx + 1) % splits // if idx == splits { idx = 0 }
-		}
-
-		for _, ch := range outs {
-			close(ch)
-		}
-	}()
-
-	// can not cast []chan T to []<-chan T
-	results := make([]<-chan T, splits)
-	for i := range splits {
-		results[i] = outs[i]
-	}
-
-	return results
-}
 
 func parse(in <-chan string) <-chan string {
 	out := make(chan string)
@@ -53,10 +24,10 @@ func send(in <-chan string, workers int) <-chan string {
 	var wg sync.WaitGroup
 	wg.Add(workers)
 
-	splitted := FanOut(in, workers)
+	splitted := fan.Out(in, uint(workers))
 	out := make(chan string)
 
-	for i := 0; i < workers; i++ {
+	for i := range workers {
 		go func(idx int) {
 			defer wg.Done()
 
@@ -80,7 +51,7 @@ func main() {
 	go func() {
 		defer close(channel)
 
-		for i := 0; i < 5; i++ {
+		for range 5 {
 			channel <- "value"
 		}
 	}()

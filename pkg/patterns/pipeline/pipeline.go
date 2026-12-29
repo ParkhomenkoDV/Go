@@ -2,7 +2,7 @@ package pipeline
 
 import "fmt"
 
-func generate[T any](values ...T) <-chan T {
+func Generate[T any](values ...T) <-chan T {
 	result := make(chan T)
 
 	go func() {
@@ -16,7 +16,7 @@ func generate[T any](values ...T) <-chan T {
 	return result
 }
 
-func process[T any](in <-chan T, action func(T) T) <-chan T {
+func Process[T any](in <-chan T, action func(T) T) <-chan T {
 	result := make(chan T)
 
 	go func() {
@@ -36,7 +36,7 @@ func main() {
 		return value * value
 	}
 
-	for value := range process(generate(values...), mul) {
+	for value := range Process(Generate(values...), mul) {
 		fmt.Println(value)
 	}
 }
