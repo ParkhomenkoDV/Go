@@ -1,8 +1,10 @@
-package safe
+package list
 
 import (
 	"errors"
 	"slices"
+
+	"github.com/ParkhomenkoDV/Go/pkg/safe/types"
 )
 
 var (
@@ -15,7 +17,7 @@ var (
 // Lister — список значений T с доступом по индексу, приведением к множеству и частотам,
 // вставкой, удалением и пересечением. Повторяющиеся значения допустимы, уникальность
 // требуется только у результатов Map, Set и Intersect.
-type Lister[T hashable] interface {
+type Lister[T types.Hashable] interface {
 	// List — базовый срез списка; передаётся по ссылке, его изменения видны списку.
 	List() []T
 	// Map — сколько раз каждое значение встречается в списке.
@@ -55,7 +57,7 @@ type Lister[T hashable] interface {
 
 // list — реализация Lister на обычном срезе: список хранится по ссылке, а не копией,
 // а zero подставляется как значение по умолчанию в Get и Pop.
-type list[T hashable] struct {
+type list[T types.Hashable] struct {
 	l    []T // main list
 	zero T   // default value
 }
@@ -65,7 +67,7 @@ var _ Lister[int] = (*list[int])(nil) // compile-time проверка
 // NewList — создает список поверх готового среза l, не копируя его: Append и Extend могут
 // менять данные вызывающего. zero — нулевое значение нужного типа T, его возвращают Get и Pop
 // при выходе индекса за границы.
-func NewList[T hashable](l []T, zero T) *list[T] {
+func NewList[T types.Hashable](l []T, zero T) *list[T] {
 	return &list[T]{
 		l:    l,
 		zero: zero,

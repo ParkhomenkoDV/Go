@@ -1,4 +1,4 @@
-package safe
+package div
 
 import (
 	"testing"

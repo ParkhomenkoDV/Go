@@ -1,10 +1,14 @@
-package safe
+package dict
 
-import "maps"
+import (
+	"maps"
+
+	"github.com/ParkhomenkoDV/Go/pkg/safe/types"
+)
 
 // Dicter — словарь сопоставлений значения T с произвольным значением;
 // порядок ключей и значений не определен.
-type Dicter[T hashable] interface {
+type Dicter[T types.Hashable] interface {
 	// Map — внутренняя карта словаря.
 	Map() map[T]any
 	// Keys — все ключи словаря.
@@ -21,21 +25,22 @@ type Dicter[T hashable] interface {
 	Set(T, any)
 
 	// Intersect — пересечение словаря со всеми maps по ключам.
-	Intersect(...map[T]any) map[T]any
+	Intersect(...Dicter[T]) Dicter[T]
 }
 
 // dict — реализация Dicter поверх map: карта хранится по ссылке, а не копией.
-type dict[T hashable] struct {
+type dict[T types.Hashable] struct {
 	d map[T]any
 }
 
 var _ Dicter[int] = (*dict[int])(nil) // compile-time проверка
 
-// NewDict — создает словарь поверх готовой карты d, копируя ее.
-func NewDict[T hashable](d map[T]any) *dict[T] {
-	return &dict[T]{
-		d: maps.Clone(d),
+// New — создает словарь поверх готовой карты d, копируя ее.
+func New[T types.Hashable](d map[T]any) Dicter[T] {
+	if d == nil {
+		return &dict[T]{d: make(map[T]any, 0)}
 	}
+	return &dict[T]{d: maps.Clone(d)}
 }
 
 // Map — отдаёт внутреннюю карту напрямую, без копирования.
@@ -83,12 +88,12 @@ func (d *dict[T]) Set(key T, value any) {
 // функцию), а сравнение такого по == паникует. Возвращается новая карта, исходные не
 // изменяются; без аргументов возвращается копия d. Сложность — O(Len() * len(maps)), каждое
 // maps используется как готовое множество ключей.
-func (d *dict[T]) Intersect(maps ...map[T]any) map[T]any {
+func (d *dict[T]) Intersect(maps ...Dicter[T]) Dicter[T] {
 	result := make(map[T]any, len(d.d))
 	for key, value := range d.d {
 		inAll := true
 		for _, another := range maps {
-			if _, ok := another[key]; !ok {
+			if _, ok := another.Get(key); !ok {
 				inAll = false
 				break
 			}
@@ -97,5 +102,5 @@ func (d *dict[T]) Intersect(maps ...map[T]any) map[T]any {
 			result[key] = value
 		}
 	}
-	return result
+	return &dict[T]{d: result}
 }
