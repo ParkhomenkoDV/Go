@@ -52,7 +52,7 @@ type Lister[T types.Hashable] interface {
 	Contains(T) bool
 
 	// Intersect — пересечение списка со всеми переданными списками.
-	Intersect(...[]T) []T
+	Intersect(...Lister[T]) Lister[T]
 }
 
 // list — реализация Lister на обычном срезе: список хранится по ссылке, а не копией,
@@ -64,12 +64,12 @@ type list[T types.Hashable] struct {
 
 var _ Lister[int] = (*list[int])(nil) // compile-time проверка
 
-// NewList — создает список поверх готового среза l, не копируя его: Append и Extend могут
+// New — создает список поверх готового среза l, не копируя его: Append и Extend могут
 // менять данные вызывающего. zero — нулевое значение нужного типа T, его возвращают Get и Pop
 // при выходе индекса за границы.
-func NewList[T types.Hashable](l []T, zero T) *list[T] {
+func New[T types.Hashable](l []T, zero T) *list[T] {
 	return &list[T]{
-		l:    l,
+		l:    slices.Clone(l),
 		zero: zero,
 	}
 }
@@ -186,10 +186,10 @@ func (l *list[T]) Contains(value T) bool {
 //
 // Каждый lists сворачивается в множество один раз, поэтому сложность — O(len(l.l) + суммарная
 // длина lists).
-func (l *list[T]) Intersect(lists ...[]T) []T {
+func (l *list[T]) Intersect(lists ...Lister[T]) Lister[T] {
 	sets := make([]map[T]bool, len(lists))
 	for i, other := range lists {
-		sets[i] = NewList(other, l.zero).Set()
+		sets[i] = New(other.List(), l.zero).Set()
 	}
 
 	result := make([]T, 0, len(l.l))
@@ -211,7 +211,7 @@ func (l *list[T]) Intersect(lists ...[]T) []T {
 			result = append(result, value)
 		}
 	}
-	return result
+	return &list[T]{l: result}
 }
 
 // IsValidIndex — проверка на выход индекса за границы.

@@ -16,7 +16,7 @@ var (
 // Создаётся один раз на бенчмарк, setup в измеряемое время не входит.
 func benchMap(n int) map[int]any {
 	m := make(map[int]any, n)
-	for i := 0; i < n; i++ {
+	for i := range n {
 		m[i] = i
 	}
 	return m

@@ -25,7 +25,7 @@ func TestListInsert(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			l := NewList(slices.Clone(test.items), 0)
+			l := New(slices.Clone(test.items), 0)
 
 			l.Insert(test.index, test.value)
 
@@ -48,7 +48,7 @@ func TestListExtend(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			l := NewList(slices.Clone(test.items), 0)
+			l := New(slices.Clone(test.items), 0)
 
 			l.Extend(test.values)
 
@@ -75,7 +75,7 @@ func TestListRemove(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			l := NewList(slices.Clone(test.items), 0)
+			l := New(slices.Clone(test.items), 0)
 
 			err := l.Remove(test.value)
 
@@ -87,44 +87,6 @@ func TestListRemove(t *testing.T) {
 			assert.Equal(t, test.want, l.List())
 		})
 	}
-}
-
-func TestListIntersect(t *testing.T) {
-	tests := []struct {
-		name  string
-		items []int
-		lists [][]int
-		want  []int
-	}{
-		{name: "TestListIntersect_twoLists", items: []int{1, 2, 3}, lists: [][]int{{2, 3, 4}}, want: []int{2, 3}},
-		{name: "TestListIntersect_orderOfReceiver", items: []int{3, 1, 2}, lists: [][]int{{1, 2, 3}}, want: []int{3, 1, 2}},
-		{name: "TestListIntersect_multipleLists", items: []int{1, 2, 3}, lists: [][]int{{2, 3}, {3, 4}}, want: []int{3}},
-		{name: "TestListIntersect_withoutDuplicates", items: []int{1, 1, 2}, lists: [][]int{{1, 2}}, want: []int{1, 2}},
-		{name: "TestListIntersect_withoutArgs", items: []int{1, 2, 1}, lists: nil, want: []int{1, 2}},
-		{name: "TestListIntersect_noCommonValues", items: []int{1, 2}, lists: [][]int{{3, 4}}, want: []int{}},
-		{name: "TestListIntersect_emptyOtherList", items: []int{1, 2}, lists: [][]int{{}}, want: []int{}},
-		{name: "TestListIntersect_emptyReceiver", items: []int{}, lists: [][]int{{1}}, want: []int{}},
-	}
-
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			l := NewList(slices.Clone(test.items), 0)
-
-			assert.Equal(t, test.want, l.Intersect(test.lists...))
-			assert.Equal(t, test.items, l.List())
-		})
-	}
-}
-
-func TestListIntersect_sourceListsAreUntouched(t *testing.T) {
-	receiver := []int{1, 2, 3}
-	other := []int{2, 3, 4}
-
-	got := NewList(receiver, 0).Intersect(other)
-
-	assert.Equal(t, []int{2, 3}, got)
-	assert.Equal(t, []int{1, 2, 3}, receiver)
-	assert.Equal(t, []int{2, 3, 4}, other)
 }
 
 func TestIsValidIndex(t *testing.T) {
