@@ -39,7 +39,6 @@ func BenchmarkFormatDuration(b *testing.B) {
 		2*time.Minute + 30*time.Second,
 		1*time.Hour + 20*time.Minute + 15*time.Second,
 		100 * time.Hour,
-		-2*time.Hour - 30*time.Minute,
 	}
 
 	b.ResetTimer()

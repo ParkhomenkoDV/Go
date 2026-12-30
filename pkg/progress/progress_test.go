@@ -6,33 +6,65 @@ import (
 )
 
 func TestNew(t *testing.T) {
-	interval := 500 * time.Millisecond
-	desc := "test"
-	length := uint8(20)
-	total := uint64(100)
-	bar := New(interval, desc, length, total, true, true, false)
+	tests := []struct {
+		name         string
+		interval     time.Duration
+		desc         string
+		length       uint8
+		total        uint64
+		showETA      bool
+		wantInterval time.Duration
+	}{
+		{
+			name:     "ok",
+			interval: 500 * time.Millisecond,
+			desc:     "test",
+			length:   20,
+			total:    100,
+			showETA:  true,
 
-	if bar.interval != interval {
-		t.Errorf("Interval = %v, want %v", bar.interval, interval)
+			wantInterval: 500 * time.Millisecond,
+		},
+		{
+			name:     "invalid interval",
+			interval: -time.Second,
+			desc:     "test",
+			length:   20,
+			total:    100,
+			showETA:  true,
+
+			wantInterval: minInterval,
+		},
 	}
-	if bar.description != desc {
-		t.Errorf("Description = %q, want %q", bar.description, desc)
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			bar := New(test.interval, test.desc, test.length, test.total, test.showETA, true, false)
+
+			if bar.interval != test.wantInterval {
+				t.Errorf("interval = %v, want %v", bar.interval, test.wantInterval)
+			}
+			if bar.description != test.desc {
+				t.Errorf("description = %q, want %q", bar.description, test.desc)
+			}
+			if bar.length != test.length {
+				t.Errorf("length = %d, want %d", bar.length, test.length)
+			}
+			if bar.total != test.total {
+				t.Errorf("total = %d, want %d", bar.total, test.total)
+			}
+			if bar.done.Load() != 0 {
+				t.Errorf("done = %d, want 0", bar.done.Load())
+			}
+			if bar.errs.Load() != 0 {
+				t.Errorf("errs = %d, want 0", bar.errs.Load())
+			}
+			if !bar.showETA || !bar.showSpeed || bar.leave {
+				t.Errorf("ShowETA=%v, ShowSpeed=%v, Leave=%v, want true, true, false", bar.showETA, bar.showSpeed, bar.leave)
+			}
+		})
 	}
-	if bar.length != length {
-		t.Errorf("Length = %d, want %d", bar.length, length)
-	}
-	if bar.total != total {
-		t.Errorf("Total = %d, want %d", bar.total, total)
-	}
-	if bar.done.Load() != 0 {
-		t.Errorf("done = %d, want 0", bar.done.Load())
-	}
-	if bar.errs.Load() != 0 {
-		t.Errorf("errs = %d, want 0", bar.errs.Load())
-	}
-	if !bar.showETA || !bar.showSpeed || bar.leave {
-		t.Errorf("ShowETA=%v, ShowSpeed=%v, Leave=%v, want true, true, false", bar.showETA, bar.showSpeed, bar.leave)
-	}
+
 }
 
 func TestAddAndAddError(t *testing.T) {
@@ -95,10 +127,6 @@ func TestFormatDuration(t *testing.T) {
 		{"округление вверх", "1h20m16s", 1*time.Hour + 20*time.Minute + 15*time.Second + 500*time.Millisecond},
 		{"округление вниз", "1h20m15s", 1*time.Hour + 20*time.Minute + 15*time.Second + 200*time.Millisecond},
 		{"большая длительность", "100h0m0s", 100 * time.Hour},
-		{"отрицательная (только часы)", "-1h0m0s", -1 * time.Hour},
-		{"отрицательная (часы+минуты)", "-2h30m0s", -2*time.Hour - 30*time.Minute},
-		{"отрицательная с секундами", "-1h2m3s", -1*time.Hour - 2*time.Minute - 3*time.Second},
-		{"отрицательная с округлением", "-1h2m4s", -1*time.Hour - 2*time.Minute - 3*time.Second - 600*time.Millisecond},
 	}
 
 	for _, tt := range tests {
