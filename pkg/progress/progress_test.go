@@ -1,6 +1,9 @@
 package progress
 
 import (
+	"context"
+	"errors"
+	"sync"
 	"testing"
 	"time"
 )
@@ -137,4 +140,52 @@ func TestFormatDuration(t *testing.T) {
 			}
 		})
 	}
+}
+
+var err = errors.New("test error")
+
+func work(i int) error {
+	time.Sleep(100 * time.Millisecond)
+	if i%2 == 0 {
+		return nil
+	}
+	return err
+}
+
+func TestStart(t *testing.T) {
+	t.Parallel()
+
+	t.Run("sync", func(t *testing.T) {
+		bar := New(500*time.Millisecond, "TestLoading", 50, 100, true, true, true)
+		defer bar.Start(context.Background())()
+
+		// Симуляция работы
+		for i := range 5 {
+			bar.Add(1)
+			if err := work(i); err != nil {
+				bar.AddError(1)
+			}
+		}
+	})
+
+	t.Run("parallel", func(t *testing.T) {
+		var (
+			wgBar             sync.WaitGroup // ждун
+			bar               = New(500*time.Millisecond, "TestLoading", 50, 100, true, true, true)
+			ctxBar, cancelBar = context.WithCancel(context.Background())
+		)
+		wgBar.Go(func() {
+			bar.Show(ctxBar)
+		})
+
+		for i := range 5 {
+			bar.Add(1)
+			if err := work(i); err != nil {
+				bar.AddError(1)
+			}
+		}
+
+		cancelBar()
+		wgBar.Wait()
+	})
 }

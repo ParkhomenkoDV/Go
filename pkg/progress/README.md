@@ -91,7 +91,7 @@ func main() {
         bar.Show(ctxBar)
     })
     
-    for i := 0; i < 100; i++ {
+    for range 100 {
         bar.Add(1)
         time.Sleep(100 * time.Millisecond) // Симуляция работы
     }
