@@ -1,10 +1,13 @@
+// Package barrier реализует синхронизацию группы горутин:
+// Before ждет, пока все участники дойдут до этой точки.
+// After ждет, пока все участники завершат предыдущий этап работы.
 package barrier
 
 import (
-	"log"
 	"sync"
 )
 
+// Barrier - двухфазный барьер для size участников.
 type Barrier struct {
 	before chan struct{}
 	after  chan struct{}
@@ -13,6 +16,7 @@ type Barrier struct {
 	mutex  sync.Mutex
 }
 
+// New создает Barrier на size участников.
 func New(size uint) *Barrier {
 	return &Barrier{
 		size:   size,
@@ -21,6 +25,7 @@ func New(size uint) *Barrier {
 	}
 }
 
+// Before блокирует вызывающего, пока все size участников не вызовут Before.
 func (b *Barrier) Before() {
 	b.mutex.Lock()
 
@@ -32,9 +37,10 @@ func (b *Barrier) Before() {
 	}
 
 	b.mutex.Unlock()
-	<-b.before // Либо Lock, либо читка после записи всех весте
+	<-b.before // Либо Lock, либо читка после записи всех вместе
 }
 
+// After блокирует вызывающего, пока все size участников не вызовут After.
 func (b *Barrier) After() {
 	b.mutex.Lock()
 
@@ -47,36 +53,4 @@ func (b *Barrier) After() {
 
 	b.mutex.Unlock()
 	<-b.after
-}
-
-func main() {
-	var wg sync.WaitGroup
-	wg.Add(3)
-
-	bootstrap := func() {
-		log.Println("bootstrap")
-	}
-
-	work := func() {
-		log.Println("work")
-	}
-
-	var count uint = 3
-	barrier := New(count)
-	for i := 0; i < int(count); i++ {
-		go func() {
-			defer wg.Done()
-
-			for j := 0; j < int(count); j++ {
-				// wait for all workersto finish previous loop
-				barrier.Before()
-				bootstrap()
-				// wait for other workers to bootstrap
-				barrier.After()
-				work()
-			}
-		}()
-	}
-
-	wg.Wait()
 }
