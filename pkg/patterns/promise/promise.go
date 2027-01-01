@@ -1,22 +1,24 @@
+// Package promise реализует промисы:
+// функция запускается в горутине, а Then навешивает обработчики успеха и ошибки на её результат.
 package promise
-
-import (
-	"fmt"
-	"time"
-)
 
 type result[T any] struct {
 	value T
 	err   error
 }
 
+// Promise[T] — отложенное вычисление с колбэками.
 type Promise[T any] struct {
 	result chan result[T]
 }
 
+// New запускает fn в горутине и возвращает Promise его результата.
+//
+// Канал результата ёмкостью один:
+// если Then никто не навесил, горутина с fn всё равно завершится, а не останется висеть на отправке.
 func New[T any](fn func() (T, error)) Promise[T] {
 	promise := Promise[T]{
-		result: make(chan result[T]),
+		result: make(chan result[T], 1),
 	}
 
 	go func() {
@@ -29,32 +31,26 @@ func New[T any](fn func() (T, error)) Promise[T] {
 	return promise
 }
 
+// Then в отдельной горутине дожидается результата и вызывает successFn при успехе или errorFn при ошибке.
+//
+// Вызов ничего не возвращает и не дожидается:
+// если колбэк обязан завершиться раньше продолжения кода, синхронизируйтесь из него.
+//
+// nil-колбэк пропускается молча: передавать nil безопасно, паники в горутине не будет.
 func (p *Promise[T]) Then(successFn func(T), errorFn func(error)) {
 	go func() {
 		result := <-p.result
+
 		if result.err == nil {
-			successFn(result.value)
-		} else {
+			if successFn != nil {
+				successFn(result.value)
+			}
+
+			return
+		}
+
+		if errorFn != nil {
 			errorFn(result.err)
 		}
 	}()
-}
-
-func main() {
-	job := func() (string, error) {
-		time.Sleep(1 * time.Second)
-		return "ok", nil
-	}
-
-	promise := New(job)
-	promise.Then(
-		func(value string) {
-			fmt.Println("success", value)
-		},
-		func(err error) {
-			fmt.Println("error", err.Error())
-		},
-	)
-
-	time.Sleep(2 * time.Second)
 }
