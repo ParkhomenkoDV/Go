@@ -131,6 +131,107 @@ func TestSet(t *testing.T) {
 	})
 }
 
+func TestDictUpdate(t *testing.T) {
+	tests := []struct {
+		name    string
+		items   map[int]any
+		others  []map[int]any
+		want    map[int]any
+		wantLen int // длина словаря-получателя после Update
+	}{
+		{
+			name:    "TestDictUpdate_addsNewKeys",
+			items:   map[int]any{1: "a"},
+			others:  []map[int]any{{2: "b"}},
+			want:    map[int]any{1: "a", 2: "b"},
+			wantLen: 2,
+		},
+		{
+			name:    "TestDictUpdate_overwritesByKey",
+			items:   map[int]any{1: "a"},
+			others:  []map[int]any{{1: "b"}},
+			want:    map[int]any{1: "b"},
+			wantLen: 1,
+		},
+		{
+			name:    "TestDictUpdate_severalDicts",
+			items:   map[int]any{1: "a"},
+			others:  []map[int]any{{2: "b"}, {3: "c"}},
+			want:    map[int]any{1: "a", 2: "b", 3: "c"},
+			wantLen: 3,
+		},
+		{
+			name:    "TestDictUpdate_lastDictWins",
+			items:   map[int]any{1: "a"},
+			others:  []map[int]any{{1: "b"}, {1: "c"}},
+			want:    map[int]any{1: "c"},
+			wantLen: 1,
+		},
+		{
+			name:    "TestDictUpdate_emptyOtherDict",
+			items:   map[int]any{1: "a"},
+			others:  []map[int]any{{}},
+			want:    map[int]any{1: "a"},
+			wantLen: 1,
+		},
+		{
+			name:    "TestDictUpdate_nilOtherDict",
+			items:   map[int]any{1: "a"},
+			others:  []map[int]any{nil},
+			want:    map[int]any{1: "a"},
+			wantLen: 1,
+		},
+		{
+			name:    "TestDictUpdate_noArgs",
+			items:   map[int]any{1: "a"},
+			others:  nil,
+			want:    map[int]any{1: "a"},
+			wantLen: 1,
+		},
+		{
+			name:    "TestDictUpdate_emptyReceiver",
+			items:   map[int]any{},
+			others:  []map[int]any{{1: "a"}},
+			want:    map[int]any{1: "a"},
+			wantLen: 1,
+		},
+		{
+			name:    "TestDictUpdate_mixedValueTypes",
+			items:   map[int]any{1: "a"},
+			others:  []map[int]any{{2: 3, 4: nil, 5: []int{5}}},
+			want:    map[int]any{1: "a", 2: 3, 4: nil, 5: []int{5}},
+			wantLen: 4,
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			dic := New(test.items)
+
+			others := make([]Dicter[int], len(test.others))
+			for i, m := range test.others {
+				others[i] = New(m)
+			}
+			dic.Update(others...)
+
+			assert.Equal(t, test.want, dic.Map())
+			assert.Equal(t, test.wantLen, dic.Len())
+		})
+	}
+}
+
+// Update копирует пары из чужого словаря: значения any могут держать несравнимый тип,
+// копирование идёт целиком и не должно паниковать.
+func TestDictUpdate_uncomparableValues(t *testing.T) {
+	dic := New[int](nil)
+
+	dic.Update(New(map[int]any{1: []int{1}}))
+
+	got, ok := dic.Get(1)
+	assert.True(t, ok)
+	assert.Equal(t, []int{1}, got)
+}
+
 func TestDictIntersect(t *testing.T) {
 	tests := []struct {
 		items  map[int]any
