@@ -55,7 +55,8 @@ type Lister[T types.Hashable] interface {
 	Intersect(...Lister[T]) Lister[T]
 }
 
-// list — реализация Lister на обычном срезе: список хранится по ссылке, а не копией,
+// list — реализация Lister на обычном срезе:
+// список хранится по копии, а не по ссылке,
 // а zero подставляется как значение по умолчанию в Get и Pop.
 type list[T types.Hashable] struct {
 	zero T
