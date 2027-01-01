@@ -2,8 +2,6 @@ package div
 
 import "testing"
 
-var ()
-
 // Пакетные переменные, чтобы компилятор не выкинул результаты вычислений.
 var (
 	benchDivisor  = 7
