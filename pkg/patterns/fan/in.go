@@ -1,11 +1,16 @@
+// Package fan реализует разветвление (fan-in и fan-out)
+// потоков значений через каналы.
 package fan
 
 import (
 	"sync"
 )
 
+// In объединяет значения нескольких входных каналов в один выходной:
+// читает все каналы одновременно и закрывает результат,
+// когда закрыты все входы.
 func In[T any](channels ...<-chan T) <-chan T {
-	var wg sync.WaitGroup // ждун
+	var wg sync.WaitGroup // ждём
 	wg.Add(len(channels))
 
 	result := make(chan T)
@@ -26,29 +31,3 @@ func In[T any](channels ...<-chan T) <-chan T {
 
 	return result
 }
-
-/*
-func main() {
-	channel1 := make(chan int)
-	channel2 := make(chan int)
-	channel3 := make(chan int)
-
-	go func() {
-		defer func() {
-			close(channel1)
-			close(channel2)
-			close(channel3)
-		}()
-
-		for i := 0; i < 100; i += 3 {
-			channel1 <- i
-			channel2 <- i + 1
-			channel3 <- i + 2
-		}
-	}()
-
-	for value := range In(channel1, channel2, channel3) {
-		fmt.Println(value)
-	}
-}
-*/

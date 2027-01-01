@@ -1,8 +1,23 @@
 package fan
 
+// Out делит поток in на splits выходных каналов по round-robin:
+// каждое значение уходит в следующий канал по очереди.
+//
+// Каналы закрываются, когда закрыт вход.
+//
+// ВНИМАНИЕ: выходы небуферизованные, а отправка неблокирующая (select с default).
+// Если читатель очередного выхода ещё не встал на receive, значение молча отбрасывается.
+// Паттерн годится для потоков, где потеря значения допустима.
+// Для гарантированной доставки нужен читатель, готовый принять значение до отправки.
+//
+// При splits == 0 возвращает пустой срез и не читает in.
 func Out[T any](in <-chan T, splits uint) []<-chan T {
+	if splits == 0 {
+		return nil
+	}
+
 	outs := make([]chan T, splits)
-	for i := range splits {
+	for i := range outs {
 		outs[i] = make(chan T)
 	}
 
@@ -30,42 +45,3 @@ func Out[T any](in <-chan T, splits uint) []<-chan T {
 
 	return results
 }
-
-/*
-func main() {
-	channel := make(chan int)
-
-	go func() {
-		defer close(channel)
-
-		for i := range 10 {
-			channel <- i
-		}
-	}()
-
-	splits := 2
-
-	channels := Out(channel, splits)
-
-	var wg sync.WaitGroup
-	wg.Add(splits)
-
-	go func() {
-		defer wg.Done()
-
-		for value := range channels[0] {
-			fmt.Println("ch1: ", value)
-		}
-	}()
-
-	go func() {
-		defer wg.Done()
-
-		for value := range channels[1] {
-			fmt.Println("ch2: ", value)
-		}
-	}()
-
-	wg.Wait()
-}
-*/
