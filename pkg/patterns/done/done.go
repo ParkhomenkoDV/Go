@@ -1,8 +1,18 @@
+// Package done демонстрирует паттерн отмены работы по сигналу done:
+// горутина-обработчик проверяет канал done и завершается по его закрытии.
+//
+// Идея паттерна — единый способ остановить фоновую работу:
+// вместо прерывания горутины снаружи она сама следит за каналом и выходит из цикла, освободив ресурсы.
 package done
 
-import "fmt"
-
-func process(done <-chan struct{}) <-chan struct{} {
+// Process запускает горутину, работающую до закрытия канала done.
+//
+// Тело работы задано аргументом work:
+// горутина вызывает его на каждой итерации, пока done не закрыт.
+// Возвращаемый канал закрывается, когда горутина завершилась, — по нему можно дождаться остановки.
+//
+// work может быть nil: тогда итерации ничего не делают и горутина только слушает отмену.
+func Process(done <-chan struct{}, work func()) <-chan struct{} {
 	out := make(chan struct{})
 
 	go func() {
@@ -13,20 +23,12 @@ func process(done <-chan struct{}) <-chan struct{} {
 			case <-done:
 				return
 			default:
-				// processing
+				if work != nil {
+					work()
+				}
 			}
 		}
 	}()
 
 	return out
-}
-
-func main() {
-	done := make(chan struct{})
-	result := process(done)
-
-	close(done)
-	<-result
-
-	fmt.Println("terminated")
 }
