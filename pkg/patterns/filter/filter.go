@@ -1,7 +1,11 @@
+// Package filter пропускает через канал только те значения, которые удовлетворяют предикату.
 package filter
 
-import "fmt"
-
+// Filter возвращает канал, в который попадают только значения in, для которых filter вернул true.
+// Канал in вычитывается до закрытия. Результат закрывается вместе с ним.
+//
+// Отбрасывание значения не прерывает поток: фильтр работает до тех пор, пока открыт вход.
+// Предикат вызывается из горутины Filter последовательно, по одному значению за раз.
 func Filter[T any](in <-chan T, filter func(T) bool) <-chan T {
 	result := make(chan T)
 
@@ -16,24 +20,4 @@ func Filter[T any](in <-chan T, filter func(T) bool) <-chan T {
 	}()
 
 	return result
-}
-
-func main() {
-	channel := make(chan int)
-
-	go func() {
-		defer close(channel)
-
-		for i := range 10 {
-			channel <- i
-		}
-	}()
-
-	isOdd := func(value int) bool {
-		return value%2 != 0
-	}
-
-	for value := range Filter(channel, isOdd) {
-		fmt.Println(value)
-	}
 }
