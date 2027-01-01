@@ -1,6 +1,6 @@
+// Package bridge "мост" между каналом каналов и каналом значений:
+// последовательно вычитывает содержимое всех входящих каналов.
 package bridge
-
-import "fmt"
 
 func Bridge[T any](in chan chan T) <-chan T {
 	out := make(chan T)
@@ -9,37 +9,11 @@ func Bridge[T any](in chan chan T) <-chan T {
 		defer close(out)
 
 		for ch := range in {
-			for value := range ch { // maybe lock! Do new gorutine!
+			for value := range ch { // каждый входящий канал читается до закрытия
 				out <- value
 			}
 		}
 	}()
 
 	return out
-}
-
-func main() {
-	channelChannels := make(chan chan string)
-
-	go func() {
-		channel1 := make(chan string, 3)
-		for range 3 {
-			channel1 <- "1"
-		}
-		close(channel1)
-
-		channel2 := make(chan string, 3)
-		for range 3 {
-			channel2 <- "2"
-		}
-		close(channel2)
-
-		channelChannels <- channel1
-		channelChannels <- channel2
-		close(channelChannels)
-	}()
-
-	for value := range Bridge(channelChannels) {
-		fmt.Println(value)
-	}
 }
