@@ -1,27 +1,38 @@
+// Package errorgroup реализует группу горутин с отменой:
+// первая задача, вернувшая ошибку, отменяет все остальные через общий канал done.
+//
+// Отличие от WaitGroup: группа умеет останавливаться по первой ошибке.
+// Остальные задачи получают сигнал отмены и могут выйти из работы раньше, а Wait возвращает причину остановки.
 package errorgroup
 
-import (
-	"errors"
-	"fmt"
-	"math/rand"
-	"sync"
-	"time"
-)
+import "sync"
 
+// ErrorGroup — группа задач с отменой по первой ошибке.
 type ErrorGroup struct {
+	mu   sync.Mutex
 	err  error
 	done chan struct{}
 	wg   sync.WaitGroup
 	once sync.Once
 }
 
+// New создаёт ErrorGroup и канал отмены.
+//
+// Канал отмены удобно передавать задачам, которые сами умеют его слушать:
+// он закрывается, когда какая-то задача вернула ошибку.
 func New() (*ErrorGroup, chan struct{}) {
 	done := make(chan struct{})
+
 	return &ErrorGroup{
 		done: done,
 	}, done
 }
 
+// Go запускает задачу.
+//
+// Если отмена уже пришла до старта, задача не выполняется вовсе.
+// При ошибке группы закрывает канал done, сигнализируя остальным задачам об отмене;
+// первой ошибкой становится первая по времени.
 func (eg *ErrorGroup) Go(task func() error) {
 	eg.wg.Go(func() {
 		select {
@@ -30,7 +41,10 @@ func (eg *ErrorGroup) Go(task func() error) {
 		default:
 			if err := task(); err != nil {
 				eg.once.Do(func() {
+					eg.mu.Lock()
 					eg.err = err
+					eg.mu.Unlock()
+
 					close(eg.done)
 				})
 			}
@@ -38,31 +52,14 @@ func (eg *ErrorGroup) Go(task func() error) {
 	})
 }
 
+// Wait ждёт завершения всех запущенных задач и возвращает первую ошибку (или nil).
+//
+// Ошибку отдельной задачи Wait не собирает — возвращается только та, из-за которой группа остановилась.
 func (eg *ErrorGroup) Wait() error {
 	eg.wg.Wait()
+
+	eg.mu.Lock()
+	defer eg.mu.Unlock()
+
 	return eg.err
-}
-
-func main() {
-	group, groupDone := New()
-	for range 5 {
-		group.Go(func() error {
-			timeout := time.Second * time.Duration(rand.Intn(10))
-			timer := time.NewTimer(timeout)
-			defer timer.Stop()
-
-			select {
-			case <-groupDone:
-				fmt.Println("canceled")
-				return errors.New("error")
-			case <-timer.C:
-				fmt.Println("timeout")
-				return errors.New("error")
-			}
-		})
-	}
-
-	if err := group.Wait(); err != nil {
-		fmt.Println(err.Error())
-	}
 }
